@@ -32,13 +32,13 @@ Renders `docs/screenshots/*.webp`: the menu during the night and before bedtime,
 
 ## Website
 
-The website at [neteinstein.github.io/MacOS-Wind-down](https://neteinstein.github.io/MacOS-Wind-down/) is the page in [`site`](../site), with no dependencies and no build tools: plain HTML, CSS and JavaScript, no web fonts, no analytics.
+The website at [wind-down.pedrovicente.pt](https://wind-down.pedrovicente.pt/) is the page in [`site`](../site), with no dependencies and no build tools: plain HTML, CSS and JavaScript, no web fonts, no analytics.
 
 ```bash
 scripts/build-site.sh && open build/site/index.html
 ```
 
-`scripts/build-site.sh` puts it together in `build/site`: the files in `site`, the icon and the screenshots from `docs`, a favicon from `Support/AppIcon.svg`, and the version from `Info.plist` in place of `{{VERSION}}`. So new screenshots and a version bump reach the website by themselves: the [Pages workflow](../.github/workflows/pages.yml) builds and publishes it whenever `site`, the screenshots, the icon or the version change on `main`. It needs **Settings › Pages › Source** set to **GitHub Actions**.
+`scripts/build-site.sh` puts it together in `build/site`: the files in `site`, the icon and the screenshots from `docs`, a favicon from `Support/AppIcon.svg`, and the version from `Info.plist` in place of `{{VERSION}}`. So new screenshots and a version bump reach the website by themselves: the [Pages workflow](../.github/workflows/pages.yml) builds and publishes it whenever `site`, the screenshots, the icon or the version change on `main`. It needs **Settings › Pages › Source** set to **GitHub Actions** and **Custom domain** set to `wind-down.pedrovicente.pt`, which a CNAME record in the `pedrovicente.pt` DNS points at `neteinstein.github.io`. Pages publishes from a workflow, so the domain lives in that setting, not in a `CNAME` file.
 
 The night you can drag through on the page replays the sample rule of the screenshots, with the app's own maths for the colours and the volume (`ScreenMath` and `SoundMath`, ported to `main.js`): change both together. `site/social.png`, the picture shown when the page is shared, is a static image: render it again if the icon or the menu change a lot.
 
