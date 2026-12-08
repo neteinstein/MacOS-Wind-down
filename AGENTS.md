@@ -19,6 +19,9 @@ The README shows screenshots of the menu, the cards, the menu bar item and Setti
 from the app with sample rules. After changing how any of those look, run
 `scripts/screenshots.sh` (or take the **screenshots** artifact of the Build workflow) and commit
 the new `docs/screenshots` in the same PR (see [`docs/development.md`](docs/development.md#screenshots)).
+The website in `site/` uses the same screenshots and the version from `Info.plist`, and the Pages
+workflow republishes it when they change on `main`, so it needs nothing extra (see
+[Website](docs/development.md#website)).
 
 ## Bumping the version
 

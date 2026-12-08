@@ -8,7 +8,9 @@
 
 A small Mac menu bar app that quiets your Mac at night on a schedule you set: the sound mutes and comes back in the morning, the screen dims and warms, a Focus turns on, the apps that keep you up quit, and a gentle reminder says it's time. Rules for weeknights, weekends, or anything else, each with its own times and what it does.
 
-[![Version 1.0.6](https://img.shields.io/badge/version-1.0.6-4F46E5)](Support/Info.plist)
+**[neteinstein.github.io/MacOS-Wind-down](https://neteinstein.github.io/MacOS-Wind-down/)**
+
+[![Version 1.0.7](https://img.shields.io/badge/version-1.0.7-4F46E5)](Support/Info.plist)
 [![Build](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
 [![Homebrew](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fneteinstein%2Fhomebrew-tap%2Fmain%2FFormula%2Fwind-down.rb&search=version%20%22%28%5B%5E%22%5D%2B%29%22&replace=%241&label=homebrew&color=FBB040&logo=homebrew&logoColor=white)](https://github.com/neteinstein/homebrew-tap/blob/main/Formula/wind-down.rb)
@@ -275,9 +277,10 @@ log show --last 5m --predicate 'process == "WindDown"' --info
 
 ## Learn more
 
+- [Website](https://neteinstein.github.io/MacOS-Wind-down/): what Wind-down does, a night with it you can drag through, and how to install it, on one page to send to anyone.
 - [Install and update](docs/install.md): Homebrew in detail, opening at login, building from source, and a missing menu bar icon.
 - [How it works](docs/how-it-works.md): rules and their order, fades, snooze and skip, what's put back and when, and known limits.
-- [Development](docs/development.md): tests, how the code is laid out, screenshots and releases.
+- [Development](docs/development.md): tests, how the code is laid out, screenshots, the website and releases.
 
 ## License
 

@@ -18,6 +18,8 @@ To build and run the app, see [From source](install.md#from-source).
 | [`scripts/build-app.sh`](../scripts/build-app.sh) | Builds and signs `Wind-down.app` |
 | [`scripts/make-dmg.sh`](../scripts/make-dmg.sh) | Packs it into `Wind-down.dmg` |
 | [`scripts/screenshots.sh`](../scripts/screenshots.sh) | Renders the README's screenshots |
+| [`site`](../site) | The website: `index.html`, `styles.css`, `main.js`, and `social.png` for link previews |
+| [`scripts/build-site.sh`](../scripts/build-site.sh) | Builds the website into `build/site` |
 | [`Support`](../Support) | `Info.plist`, the entitlements, and the icon (`AppIcon.svg` is the source of `AppIcon.icns` and `docs/icon.png`) |
 
 ## Screenshots
@@ -27,6 +29,18 @@ scripts/screenshots.sh
 ```
 
 Renders `docs/screenshots/*.webp`: the menu during the night and before bedtime, the menu bar item, the reminder card, the sleep countdown and the Settings panes, in light and dark. The app draws them itself, with sample rules and a fixed clock in place of yours, changes nothing on the Mac, and runs next to a copy you already have open. It needs `cwebp` (`brew install webp`). Run it after changing how the menu, the cards or Settings look, and commit the new images. CI renders them too, for every push, as the **screenshots** artifact of the Build workflow.
+
+## Website
+
+The website at [neteinstein.github.io/MacOS-Wind-down](https://neteinstein.github.io/MacOS-Wind-down/) is the page in [`site`](../site), with no dependencies and no build tools: plain HTML, CSS and JavaScript, no web fonts, no analytics.
+
+```bash
+scripts/build-site.sh && open build/site/index.html
+```
+
+`scripts/build-site.sh` puts it together in `build/site`: the files in `site`, the icon and the screenshots from `docs`, a favicon from `Support/AppIcon.svg`, and the version from `Info.plist` in place of `{{VERSION}}`. So new screenshots and a version bump reach the website by themselves: the [Pages workflow](../.github/workflows/pages.yml) builds and publishes it whenever `site`, the screenshots, the icon or the version change on `main`. It needs **Settings › Pages › Source** set to **GitHub Actions**.
+
+The night you can drag through on the page replays the sample rule of the screenshots, with the app's own maths for the colours and the volume (`ScreenMath` and `SoundMath`, ported to `main.js`): change both together. `site/social.png`, the picture shown when the page is shared, is a static image: render it again if the icon or the menu change a lot.
 
 ## Releases
 
