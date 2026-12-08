@@ -39,7 +39,7 @@ changes. Homebrew users only get a new version when the formula in the tap chang
    head (`git rev-parse HEAD`): PRs here are merged with merge commits, not squashed, so that
    commit ends up on `main`. If the branch gets more commits before it merges, re-pin.
 2. In the tap's `Formula/wind-down.rb`, set:
-   - `url` to `https://github.com/neteinstein/MacOS-Wind-down/archive/<commit on main>.tar.gz`
+   - `url` to `https://github.com/neteinstein/Wind-down/archive/<commit on main>.tar.gz`
    - `version` to the new `CFBundleShortVersionString`
    - `sha256` to the output of `curl -sSL <url> | shasum -a 256`
 
@@ -73,6 +73,10 @@ keep them unless asked to drop them.
   [`Links.swift`](Sources/WindDownCore/Links.swift) accepts as `legacyScheme`, so that shortcuts and
   scripts made for Bedtime keep working.
 - `"bedtime": "wind-down"` in the tap's `formula_renames.json`, which moves Homebrew installs across.
+
+The repository itself was called `MacOS-Wind-down` up to 1.0.8. GitHub redirects that name, so
+the update check of copies from that time still finds new versions, but a commit archive now
+unpacks into `Wind-down-<commit>/`: a formula still pinned to the old name fails its checksum.
 
 ## Safety
 

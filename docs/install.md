@@ -8,7 +8,7 @@ You need **macOS 14 or later**. Homebrew and source builds also need **Xcode 15+
 
 Every release has **Wind-down.dmg** attached, built for Apple silicon and Intel. [Install Wind-down](download.md) is the step-by-step guide for installing, allowing and updating it.
 
-The disk image is ad-hoc signed, not signed by Apple, so macOS blocks it the first time until it's allowed with **Open Anyway** in System Settings › Privacy & Security, and again after each update. When a newer version is out, the menu shows a blue arrow, and Settings › About's **Download** opens the [latest disk image](https://github.com/neteinstein/MacOS-Wind-down/releases/latest/download/Wind-down.dmg).
+The disk image is ad-hoc signed, not signed by Apple, so macOS blocks it the first time until it's allowed with **Open Anyway** in System Settings › Privacy & Security, and again after each update. When a newer version is out, the menu shows a blue arrow, and Settings › About's **Download** opens the [latest disk image](https://github.com/neteinstein/Wind-down/releases/latest/download/Wind-down.dmg).
 
 ## With Homebrew
 
@@ -33,8 +33,8 @@ open "$(brew --prefix)/opt/wind-down/Wind-down.app"
 ## From source
 
 ```bash
-git clone https://github.com/neteinstein/MacOS-Wind-down
-cd MacOS-Wind-down
+git clone https://github.com/neteinstein/Wind-down
+cd Wind-down
 scripts/build-app.sh
 open build/Wind-down.app
 ```
