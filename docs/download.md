@@ -8,7 +8,7 @@ You need a Mac with **macOS 14 (Sonoma) or later**. It takes about two minutes.
 
 ## 1. Download it
 
-Download **[Wind-down.dmg](https://github.com/neteinstein/MacOS-Wind-down/releases/latest/download/Wind-down.dmg)**. It's in your Downloads folder when it's done.
+Download **[Wind-down.dmg](https://github.com/neteinstein/Wind-down/releases/latest/download/Wind-down.dmg)**. It's in your Downloads folder when it's done.
 
 ## 2. Drag it into Applications
 

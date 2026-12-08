@@ -7,12 +7,12 @@ import Foundation
 /// the newest release, or the version on the main branch before there's a release.
 @MainActor
 final class UpdateChecker: ObservableObject {
-    static let repoPage = URL(string: "https://github.com/neteinstein/MacOS-Wind-down")!
+    static let repoPage = URL(string: "https://github.com/neteinstein/Wind-down")!
     /// Where About's Support button, the menu's heart and its ask for a donation lead.
     static let donatePage = URL(string: "https://www.pedrovicente.pt/donate")!
-    static let downloadDMG = URL(string: "https://github.com/neteinstein/MacOS-Wind-down/releases/latest/download/Wind-down.dmg")!
-    private static let releaseAPI = URL(string: "https://api.github.com/repos/neteinstein/MacOS-Wind-down/releases/latest")!
-    private static let mainInfoPlist = URL(string: "https://raw.githubusercontent.com/neteinstein/MacOS-Wind-down/main/Support/Info.plist")!
+    static let downloadDMG = URL(string: "https://github.com/neteinstein/Wind-down/releases/latest/download/Wind-down.dmg")!
+    private static let releaseAPI = URL(string: "https://api.github.com/repos/neteinstein/Wind-down/releases/latest")!
+    private static let mainInfoPlist = URL(string: "https://raw.githubusercontent.com/neteinstein/Wind-down/main/Support/Info.plist")!
     private static let tapFormula = URL(string: "https://raw.githubusercontent.com/neteinstein/homebrew-tap/main/Formula/wind-down.rb")!
 
     static let isHomebrew = UpdateCheck.isHomebrewBundle(Bundle.main.bundleURL.resolvingSymlinksInPath())

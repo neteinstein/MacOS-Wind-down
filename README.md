@@ -10,11 +10,11 @@ A small Mac menu bar app that quiets your Mac at night on a schedule you set: th
 
 **[wind-down.pedrovicente.pt](https://wind-down.pedrovicente.pt/)**
 
-[![Version 1.0.8](https://img.shields.io/badge/version-1.0.8-4F46E5)](Support/Info.plist)
-[![Build](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/MacOS-Wind-down/actions/workflows/build.yml)
+[![Version 1.0.9](https://img.shields.io/badge/version-1.0.9-4F46E5)](Support/Info.plist)
+[![Build](https://github.com/neteinstein/Wind-down/actions/workflows/build.yml/badge.svg)](https://github.com/neteinstein/Wind-down/actions/workflows/build.yml)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple&logoColor=white)
 [![Homebrew](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fneteinstein%2Fhomebrew-tap%2Fmain%2FFormula%2Fwind-down.rb&search=version%20%22%28%5B%5E%22%5D%2B%29%22&replace=%241&label=homebrew&color=FBB040&logo=homebrew&logoColor=white)](https://github.com/neteinstein/homebrew-tap/blob/main/Formula/wind-down.rb)
-[![DMG downloads](https://img.shields.io/github/downloads/neteinstein/MacOS-Wind-down/total?label=dmg%20downloads&logo=apple&logoColor=white&color=0EA5E9)](https://github.com/neteinstein/MacOS-Wind-down/releases)
+[![DMG downloads](https://img.shields.io/github/downloads/neteinstein/Wind-down/total?label=dmg%20downloads&logo=apple&logoColor=white&color=0EA5E9)](https://github.com/neteinstein/Wind-down/releases)
 [![License: Sustainable Use 1.0](https://img.shields.io/badge/license-Sustainable%20Use%201.0-8B5CF6)](LICENSE.md)
 [![Donate](https://img.shields.io/badge/donate-%E2%99%A5-EC4899)](https://www.pedrovicente.pt/donate)
 
@@ -29,7 +29,7 @@ A small Mac menu bar app that quiets your Mac at night on a schedule you set: th
 
 ## How to install
 
-You can download [Wind-down.dmg](https://github.com/neteinstein/MacOS-Wind-down/releases/latest/download/Wind-down.dmg) and follow [Install Wind-down](docs/download.md), a step-by-step guide.
+You can download [Wind-down.dmg](https://github.com/neteinstein/Wind-down/releases/latest/download/Wind-down.dmg) and follow [Install Wind-down](docs/download.md), a step-by-step guide.
 
 With [Homebrew](https://brew.sh/) via Terminal:
 
@@ -196,7 +196,7 @@ brew services start wind-down
 
 ### Download
 
-No Homebrew or Terminal needed: [Install Wind-down](docs/download.md) walks through downloading [Wind-down.dmg](https://github.com/neteinstein/MacOS-Wind-down/releases/latest/download/Wind-down.dmg), dragging it into Applications and allowing it the first time (it isn't signed by Apple). Send that page to anyone who isn't technical.
+No Homebrew or Terminal needed: [Install Wind-down](docs/download.md) walks through downloading [Wind-down.dmg](https://github.com/neteinstein/Wind-down/releases/latest/download/Wind-down.dmg), dragging it into Applications and allowing it the first time (it isn't signed by Apple). Send that page to anyone who isn't technical.
 
 ### Set it up
 
@@ -224,7 +224,7 @@ Wind-down was called Bedtime up to version 1.0.2. The first time Wind-down runs,
 
 ## Feedback and issues
 
-Found a bug, or have an idea? [Open an issue](https://github.com/neteinstein/MacOS-Wind-down/issues). Settings › About › **Send feedback or report a bug** takes you there too.
+Found a bug, or have an idea? [Open an issue](https://github.com/neteinstein/Wind-down/issues). Settings › About › **Send feedback or report a bug** takes you there too.
 
 To help track a problem down, click **Enable debug logs** next to it. A **Logs** pane appears in Settings and shows what Wind-down does as it happens: rules coming on and going off, the sound, apps quit and reopened, reminders. **Send feedback** then opens a new issue with the log's newest lines filled in, and copies the whole log to the clipboard. While logging is on, the log is also saved to `~/Library/Logs/Wind-down/debug.log`. **Turn off** in Logs stops logging and deletes it.
 
@@ -251,7 +251,7 @@ Homebrew belongs to another account on your Mac, and only that account can upgra
 
 ### The volume didn't come back in the morning
 
-Did you change the volume yourself while the rule was on? Then Wind-down left the sound to you for the rest of the night, and doesn't put it back. The menu says so ("Sound: yours tonight"). Otherwise, turn on debug logs and [open an issue](https://github.com/neteinstein/MacOS-Wind-down/issues) with the log.
+Did you change the volume yourself while the rule was on? Then Wind-down left the sound to you for the rest of the night, and doesn't put it back. The menu says so ("Sound: yours tonight"). Otherwise, turn on debug logs and [open an issue](https://github.com/neteinstein/Wind-down/issues) with the log.
 
 ### Dark Mode doesn't switch
 

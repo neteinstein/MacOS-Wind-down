@@ -102,7 +102,7 @@ final class UpdateAndSupportTests: XCTestCase {
     }
 
     func testReleaseJSON() {
-        let json = #"{"tag_name": "v1.2.0", "html_url": "https://github.com/neteinstein/MacOS-Wind-down/releases/tag/v1.2.0"}"#
+        let json = #"{"tag_name": "v1.2.0", "html_url": "https://github.com/neteinstein/Wind-down/releases/tag/v1.2.0"}"#
         XCTAssertEqual(UpdateCheck.latest(fromReleaseJSON: Data(json.utf8))?.version, "v1.2.0")
         XCTAssertNil(UpdateCheck.latest(fromReleaseJSON: Data("{}".utf8)))
     }
@@ -157,8 +157,8 @@ final class UpdateAndSupportTests: XCTestCase {
         XCTAssertTrue(body.contains("Wind-down 1.0.0, macOS 15.1"))
         XCTAssertTrue(body.contains("```\nline\n```"))
         XCTAssertFalse(DebugLog.feedbackBody(version: "1.0.0", system: "macOS", log: "").contains("Debug log"))
-        let url = DebugLog.newIssueURL(repo: URL(string: "https://github.com/neteinstein/MacOS-Wind-down")!, body: "a+b")
-        XCTAssertEqual(url.absoluteString, "https://github.com/neteinstein/MacOS-Wind-down/issues/new?body=a%2Bb")
+        let url = DebugLog.newIssueURL(repo: URL(string: "https://github.com/neteinstein/Wind-down")!, body: "a+b")
+        XCTAssertEqual(url.absoluteString, "https://github.com/neteinstein/Wind-down/issues/new?body=a%2Bb")
     }
 }
 
