@@ -1,0 +1,3 @@
+# The README's video is left out of source archives, so the commit archive that Homebrew
+# downloads to build Wind-down doesn't carry it.
+docs/video/ export-ignore

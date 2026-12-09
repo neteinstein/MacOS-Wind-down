@@ -1,0 +1,3 @@
+Your Mac, winding down with you. Wind-down is a free menu bar app that quiets your Mac at night on a schedule you set: the sound mutes, the screen dims and warms, Slack and Mail quit, and at 07:00 everything comes back as it was.
+
+brew install neteinstein/tap/wind-down · https://wind-down.pedrovicente.pt

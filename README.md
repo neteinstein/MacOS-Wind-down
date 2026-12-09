@@ -18,6 +18,10 @@ A small Mac menu bar app that quiets your Mac at night on a schedule you set: th
 [![License: Sustainable Use 1.0](https://img.shields.io/badge/license-Sustainable%20Use%201.0-8B5CF6)](LICENSE.md)
 [![Donate](https://img.shields.io/badge/donate-%E2%99%A5-EC4899)](https://www.pedrovicente.pt/donate)
 
+<a href="docs/video/wind-down.mp4"><img src="docs/video/wind-down-preview.webp" width="720" alt="A 21-second video of one night with Wind-down: a reminder at 22:15, then at bedtime the sound goes down and the screen dims and warms, Slack and Mail quit, the displays turn off, and at 07:00 everything comes back as it was"></a>
+
+<sub>▶ <a href="docs/video/wind-down.mp4">Watch it with sound</a></sub>
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menu-night-dark.webp">
   <img src="docs/screenshots/menu-night-light.webp" width="560" alt="The Wind-down menu during the night: Wind down, winding down until 07:00, with what it does now: sound going down, screen dimmed, warmer colours, Focus on, Slack and Mail quit until the morning, displays off at 23:30; Snooze and Skip tonight; and the next nights">
