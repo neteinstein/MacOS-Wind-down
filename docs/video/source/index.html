@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wind-down brag</title>
+<!-- Wind-down's own website stylesheet, unchanged. -->
+<link rel="stylesheet" href="../../../site/styles.css">
+<style>
+  /* Video-only overrides. Apple's system fonts aren't on this machine: Inter is the nearest match. */
+  :root {
+    --sans: "Inter", system-ui, sans-serif;
+    --round: "Inter Display", "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  /* Every frame is a pure function of time: no CSS transitions or animations. */
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; margin: 0; background: #0b0a24; }
+
+  #stage { position: relative; width: 1280px; height: 720px; overflow: hidden; isolation: isolate; }
+
+  .sky, .sky > div { position: absolute; inset: 0; }
+  .sky { z-index: -3; }
+  /* The hero's dusk. */
+  .sky-dusk {
+    background:
+      radial-gradient(60% 45% at 50% 100%, rgba(194, 86, 155, 0.55), transparent 70%),
+      linear-gradient(180deg, #0b0a24 0%, #15154a 26%, #24267a 48%, #3d2b8a 68%, #6a3591 84%, #a44b97 100%);
+  }
+  /* The middle of the night: the darker end of the demo's track. */
+  .sky-night {
+    background:
+      radial-gradient(55% 35% at 50% 100%, rgba(103, 99, 238, 0.18), transparent 70%),
+      linear-gradient(180deg, #07061a 0%, #0b0a24 40%, #14123a 75%, #1f1f66 100%);
+  }
+  .sky-deep { background: #040312; }
+  /* Dawn: the morning end of the demo's track. */
+  .sky-dawn {
+    background:
+      radial-gradient(70% 55% at 50% 105%, rgba(255, 210, 122, 0.75), transparent 70%),
+      radial-gradient(90% 70% at 50% 110%, rgba(194, 86, 155, 0.8), transparent 75%),
+      linear-gradient(180deg, #15154a 0%, #2b2f8f 35%, #6a3591 70%, #c2569b 100%);
+  }
+  /* The closing section. */
+  .sky-close {
+    background:
+      radial-gradient(70% 60% at 50% 110%, rgba(194, 86, 155, 0.45), transparent 70%),
+      linear-gradient(180deg, #0e0c2c 0%, #191a55 60%, #3a2a86 100%);
+  }
+  .grain { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+
+  #stage .stars { z-index: -2; }
+  #stage .moon { --d: 96px; top: 40px; right: 92px; z-index: -2; }
+  #stage .hills { height: 132px; z-index: -1; }
+
+  .v-scene { position: absolute; inset: 0; display: none; }
+
+  /* 1. Hook: the site's quote. */
+  #hook { display: grid; place-items: center; }
+  #hook.why { background: none; padding: 0; }
+  #hook.why blockquote { margin: 0; }
+  #hook.why blockquote p {
+    font-size: 84px;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--moon);
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+  .w {
+    display: inline-block;
+    white-space: pre;
+    background-image: linear-gradient(90deg, var(--moon), var(--moon-2) 60%, #f3a37a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+  }
+
+  /* 2. Reveal. */
+  #reveal { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 40px; }
+  .r-icon { width: 200px; height: 200px; margin-bottom: -6px; }
+  #reveal .eyebrow { font-size: 15px; margin-bottom: 8px; }
+  #reveal h1 { font-size: 104px; line-height: 1; letter-spacing: -0.035em; margin-bottom: 18px; }
+  #reveal .lede { font-size: 32px; line-height: 1.2; max-width: none; color: #e4dff6; font-weight: 500; letter-spacing: -0.01em; }
+
+  /* 3–6. The night, with the site's demo. */
+  #night { display: block; }
+  #night .wrap { width: 1196px; margin: 0 auto; position: absolute; left: 42px; top: 92px; }
+  #night .demo { grid-template-columns: 712px minmax(0, 1fr); grid-template-areas: "stage side"; gap: 0 52px; align-items: start; }
+  #night .laptop { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 50px 90px -30px rgba(0, 0, 0, 0.85); }
+  #night .demo-side { padding-top: 10px; }
+  #night .clock { margin-bottom: 16px; gap: 14px; align-items: center; }
+  #night .clock-time { font-size: 68px; }
+  #night .clock-phase { font-size: 15px; padding: 7px 14px; }
+  .caps { position: relative; height: 92px; margin-bottom: 18px; }
+  .cap {
+    position: absolute; inset: 0 0 auto 0;
+    font: 700 32px/1.14 var(--round);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  #night .status { padding: 6px 18px; }
+  #night .status > div { min-height: 40px; grid-template-columns: 104px 1fr; }
+  #night .status dt { font-size: 15px; }
+  #night .status dd { font-size: 16px; }
+  .screen .menu-shot, .screen .scene { opacity: 0; }
+  .screen .desk { opacity: 1; }
+  .off span { display: inline-block; }
+  /* The site's zzz, larger so it reads at video size. */
+  #night .off { font-size: 5.6cqw; gap: 1.2cqw; color: rgba(183, 179, 255, 0.55); }
+
+  /* 7. Outro: the site's closing section. */
+  #outro { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 70px; }
+  #outro.closing { background: none; padding-block: 0; overflow: visible; position: absolute; }
+  #outro .o-icon { width: 172px; height: 172px; margin: 0 auto -2px; filter: none; }
+  #outro h2 { font-size: 64px; line-height: 1.04; letter-spacing: -0.03em; }
+  #outro .cta { margin-top: 30px; gap: 14px; flex-wrap: nowrap; }
+  #outro .btn-primary { min-height: 54px; font-size: 17px; padding: 0 26px; }
+  #outro .cmd { min-height: 54px; padding-right: 18px; }
+  #outro .cmd code { font-size: 16px; }
+  #outro .meta { margin-top: 22px; font-size: 17px; color: rgba(242, 239, 251, 0.78); }
+  #outro .meta b { color: var(--moon); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sky">
+    <div class="sky-dusk"></div>
+    <div class="sky-night" id="skyNight"></div>
+    <div class="sky-deep" id="skyDeep"></div>
+    <div class="sky-dawn" id="skyDawn"></div>
+    <div class="sky-close" id="skyClose"></div>
+  </div>
+  <svg class="stars" id="stars" aria-hidden="true"></svg>
+  <div class="moon" id="moon" aria-hidden="true"></div>
+
+  <!-- The hero's hills, with the lit window that goes dark. -->
+  <svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="hill-back" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1A1B4B"/>
+        <stop offset="1" stop-color="#14123A"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 96C190 40 380 46 560 92s470 92 640 40 240-20 240-20v88H0Z" fill="url(#hill-back)"/>
+    <g class="house">
+      <path d="M354 45h36v22h-36zM348 47l24-17 24 17z" fill="#17163F"/>
+      <rect class="lit" id="lit" x="365" y="50" width="14" height="10" rx="2"/>
+    </g>
+    <path d="M0 150c260-52 560-38 840 4s480 22 600-6v52H0Z" fill="#0E0C2C"/>
+  </svg>
+
+  <!-- 1. Hook -->
+  <section class="v-scene why" id="hook">
+    <blockquote>
+      <p id="q1"><span class="w">“Just </span><span class="w">one </span><span class="w">more </span><span class="w">episode.”</span></p>
+      <p id="q2"><span class="w">“Just </span><span class="w">one </span><span class="w">more </span><span class="w">email.”</span></p>
+    </blockquote>
+  </section>
+
+  <!-- 2. Reveal -->
+  <section class="v-scene" id="reveal">
+    <img class="r-icon" src="../../../Support/AppIcon.svg" alt="">
+    <p class="eyebrow">A menu bar app for macOS</p>
+    <h1>Wind-down</h1>
+    <p class="lede">Your Mac, winding down with you.</p>
+  </section>
+
+  <!-- 3–6. A night with Wind-down: the website's demo. -->
+  <section class="v-scene" id="night">
+    <div class="wrap">
+      <div class="demo" data-demo>
+        <div class="demo-stage" id="demoStage">
+          <div class="laptop">
+            <div class="screen" data-screen>
+              <div class="scene desk" data-scene="desk">
+                <div class="menubar">
+                  <span class="mb-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1Z"/></svg></span>
+                  <span class="mb-clock" data-mbclock>Sat 22:12</span>
+                </div>
+                <img class="menu-shot" id="shotEvening" src="../../screenshots/menu-evening-dark.webp" width="620" height="338" alt="">
+                <img class="menu-shot" id="shotNight" src="../../screenshots/menu-night-dark.webp" width="620" height="534" alt="">
+              </div>
+              <img class="scene full" id="shotReminder" src="../../screenshots/reminder-dark.webp" width="1160" height="720" alt="">
+              <img class="scene full" id="shotSleep" src="../../screenshots/sleep-dark.webp" width="1160" height="720" alt="">
+              <div class="tint" data-tint></div>
+              <div class="off" data-off><span>z</span><span>z</span><span>z</span></div>
+            </div>
+          </div>
+          <div class="laptop-base" aria-hidden="true"></div>
+        </div>
+
+        <div class="demo-side" id="demoSide">
+          <div class="clock">
+            <span class="clock-time" data-clock>22:12</span>
+            <span class="clock-phase" data-phase>Reminder</span>
+          </div>
+          <div class="caps">
+            <p class="cap" id="cap0">A gentle reminder before bedtime.</p>
+            <p class="cap" id="cap1">Quieter, dimmer, warmer.</p>
+            <p class="cap" id="cap2">Then, lights out.</p>
+            <p class="cap" id="cap3">In the morning, everything comes back.</p>
+          </div>
+          <dl class="status">
+            <div>
+              <dt>Sound</dt>
+              <dd><span class="meter"><span data-meter="sound"></span></span><span class="val" data-val="sound">70%</span></dd>
+            </div>
+            <div>
+              <dt>Screen</dt>
+              <dd><span class="meter"><span data-meter="screen"></span></span><span class="val" data-val="screen">Normal</span></dd>
+            </div>
+            <div>
+              <dt>Warmth</dt>
+              <dd><span class="swatch" data-swatch></span><span class="val" data-val="warmth">6500 K</span></dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd><span class="val" data-val="focus">Off</span></dd>
+            </div>
+            <div>
+              <dt>Slack, Mail</dt>
+              <dd><span class="val" data-val="apps">Open</span></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Outro: the site's closing section. -->
+  <section class="v-scene closing" id="outro">
+    <img class="o-icon" src="../../../Support/AppIcon.svg" alt="">
+    <h2>Make tonight a little quieter.</h2>
+    <div class="cta center">
+      <span class="btn btn-primary">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+        Download for Mac
+      </span>
+      <div class="cmd">
+        <code><span class="prompt" aria-hidden="true">$</span> brew install neteinstein/tap/wind-down</code>
+      </div>
+    </div>
+    <p class="meta">Free · macOS 14 or later · <b>wind-down.pedrovicente.pt</b></p>
+  </section>
+
+  <div class="grain"></div>
+</div>
+
+<script>
+"use strict";
+// ---------- Timeline: 90 BPM, a beat is 20 frames, a bar 80 frames. ----------
+const BEAT = 2 / 3, BAR = 4 * BEAT;
+const T = {
+  reveal: BAR, night: 2 * BAR, bed: 3 * BAR, lights: 4 * BAR, off: 4 * BAR + 2 * BEAT,
+  morning: 5 * BAR, outro: 6 * BAR, houseOff: 7 * BAR + 2 * BEAT, end: 8 * BAR,
+};
+window.DURATION = T.end;
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, f) => a + (b - a) * f;
+const eOut = (x) => 1 - (1 - x) ** 3;
+const eIn = (x) => x * x * x;
+const eInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const eBack = (x) => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
+const $ = (s) => document.querySelector(s);
+
+// An element that comes in, settles, and goes out: opacity, rise and blur.
+function inOut(el, t, a, b, c, d, { rise = 18, blur = 6, outRise = -14 } = {}) {
+  const i = eOut(prog(t, a, b));
+  const o = c === undefined ? 0 : eIn(prog(t, c, d));
+  el.style.opacity = (i * (1 - o)).toFixed(4);
+  el.style.transform = `translateY(${((1 - i) * rise + o * outRise).toFixed(2)}px)`;
+  el.style.filter = blur ? `blur(${((1 - i) * blur + o * blur * 0.5).toFixed(2)}px)` : "";
+}
+
+// ---------- Stars: the site's own seeded generator (main.js). ----------
+const seeded = (seed) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+const stars = [];
+{
+  const svg = $("#stars");
+  const random = seeded(7);
+  for (let i = 0; i < 130; i++) {
+    const star = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    const y = random() ** 1.7 * 80;
+    const o = 0.3 + random() * 0.65 * (1 - y / 100);
+    star.setAttribute("cx", `${(random() * 100).toFixed(2)}%`);
+    star.setAttribute("cy", `${y.toFixed(2)}%`);
+    star.setAttribute("r", (0.5 + random() * 1.1).toFixed(2));
+    const tw = random() < 0.35 ? { d: 3 + random() * 4, delay: -random() * 6 } : null;
+    svg.appendChild(star);
+    stars.push({ el: star, o, tw });
+  }
+}
+
+// ---------- The night demo: the site's maths (main.js, from ScreenMath and SoundMath). ----------
+const DAY = 24 * 60;
+const at = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); const t = h * 60 + m; return t < 12 * 60 ? t + DAY : t; };
+const two = (n) => String(n).padStart(2, "0");
+const format = (t) => `${two(Math.floor(t / 60) % 24)}:${two(Math.floor(t) % 60)}`;
+const RULE = { remindAt: at("22:15"), start: at("22:30"), end: at("07:00"), fadeIn: 30, fadeBack: 15,
+  dim: 0.45, warmth: 0.6, countdownAt: at("23:29"), lightsOut: at("23:30"), volume: 0.7 };
+const blackbody = (kelvin) => {
+  const t = Math.min(Math.max(kelvin, 1000), 40000) / 100;
+  const r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592);
+  const g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  const unit = (v) => Math.min(Math.max(v, 0), 255) / 255;
+  return [unit(r), unit(g), unit(b)];
+};
+const kelvinFor = (warmth) => 6500 - Math.min(Math.max(warmth, 0), 1) * (6500 - 2300);
+const channels = (dim, warmth) => {
+  const brightness = 1 - Math.min(Math.max(dim, 0), 0.85);
+  const neutral = blackbody(6500);
+  const warm = blackbody(kelvinFor(warmth));
+  return warm.map((c, i) => brightness * (neutral[i] > 0 ? Math.min(1, c / neutral[i]) : 1));
+};
+const rgb = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(",")})`;
+const percent = (v) => `${Math.round(v * 100)}%`;
+const until = (t) => { const minutes = Math.max(0, RULE.start - Math.floor(t)); const h = Math.floor(minutes / 60); return h ? `${h}h ${minutes % 60}m` : `${minutes}m`; };
+const LABEL = { evening: (t) => `Bedtime in ${until(t)}`, reminder: () => "Reminder", bedtime: () => "Bedtime",
+  wound: () => "Wound down", countdown: () => "Lights out", off: () => "Good night", morning: () => "Morning", back: () => "As it was" };
+const phaseAt = (t) => {
+  const r = RULE;
+  if (t < r.remindAt) return "evening";
+  if (t < r.start) return "reminder";
+  if (t < r.start + r.fadeIn) return "bedtime";
+  if (t < r.countdownAt) return "wound";
+  if (t < r.lightsOut) return "countdown";
+  if (t < r.end) return "off";
+  if (t < r.end + r.fadeBack) return "morning";
+  return "back";
+};
+
+// Video time to the time of night, in minutes.
+const KEYS = [
+  [T.night, "22:12"], [T.night + 0.5 * BEAT, "22:15"], [T.bed - 0.001, "22:29.9"], [T.bed, "22:30"],
+  [T.bed + 3 * BEAT, "23:00"], [T.lights - 0.001, "23:10"], [T.lights, "23:29"], [T.off - 0.001, "23:29.9"],
+  [T.off, "23:30"],
+].map(([v, s]) => { const [hm, frac] = s.split("."); return [v, at(hm) + (frac ? Number(frac) / 10 : 0)]; });
+function nightAt(t) {
+  if (t <= KEYS[0][0]) return KEYS[0][1];
+  for (let i = 1; i < KEYS.length; i++) {
+    const [v0, m0] = KEYS[i - 1], [v1, m1] = KEYS[i];
+    if (t <= v1) return lerp(m0, m1, (t - v0) / (v1 - v0));
+  }
+  // Lights out: the night races by, then the morning.
+  const race0 = T.off + 0.15, race1 = T.morning - 0.2;
+  if (t < race0) return at("23:30");
+  if (t < race1) return lerp(at("23:30"), at("06:59"), eInOut(prog(t, race0, race1)));
+  if (t < T.morning) return at("06:59");
+  if (t < T.morning + 5 * BEAT / 2) return lerp(at("07:00"), at("07:15"), prog(t, T.morning, T.morning + 5 * BEAT / 2));
+  return lerp(at("07:15"), at("07:20"), prog(t, T.morning + 5 * BEAT / 2, T.outro));
+}
+
+const demo = {
+  clock: $("[data-clock]"), phase: $("[data-phase]"), mbclock: $("[data-mbclock]"), tint: $("[data-tint]"),
+  off: $("[data-off]"), swatch: $("[data-swatch]"),
+  val: (k) => $(`[data-val="${k}"]`), meter: (k) => $(`[data-meter="${k}"]`),
+};
+
+function renderNight(vt) {
+  const t = nightAt(vt);
+  const r = RULE;
+  const on = t >= r.start && t < r.end;
+  let level = 0;
+  if (on) level = Math.min(1, (t - r.start) / r.fadeIn);
+  else if (t >= r.end && t < r.end + r.fadeBack) level = 1 - (t - r.end) / r.fadeBack;
+  const phase = phaseAt(t);
+
+  demo.clock.textContent = format(t);
+  demo.mbclock.textContent = `Sat ${format(t)}`;
+  demo.phase.textContent = LABEL[phase](t);
+  demo.tint.style.backgroundColor = rgb(channels(r.dim * level, r.warmth * level));
+
+  const volume = r.volume * (1 - level) ** 2;
+  let sound;
+  if (on && level >= 1) sound = "Muted";
+  else if (t < r.start) sound = percent(r.volume);
+  else if (on) sound = `Going down, ${percent(volume)}`;
+  else if (level > 0) sound = `Coming back, ${percent(volume)}`;
+  else sound = `${percent(r.volume)}, as it was`;
+  demo.val("sound").textContent = sound;
+  demo.val("sound").classList.toggle("is-quiet", on && level >= 1);
+  demo.meter("sound").style.width = percent(volume);
+
+  const displaysOff = t >= r.lightsOut && t < r.end;
+  const dim = r.dim * level;
+  demo.val("screen").textContent = displaysOff ? "Off" : dim > 0.005 ? `Dimmed ${percent(dim)}` : "Normal";
+  demo.val("screen").classList.toggle("is-quiet", displaysOff);
+  demo.meter("screen").style.width = displaysOff ? "0%" : percent(1 - dim);
+  const kelvin = Math.round(kelvinFor(r.warmth * level) / 10) * 10;
+  demo.val("warmth").textContent = `${kelvin} K`;
+  demo.swatch.style.backgroundColor = rgb(channels(0, r.warmth * level));
+  demo.val("focus").textContent = on ? "Sleep, on" : "Off";
+  demo.val("focus").classList.toggle("is-quiet", !on);
+  demo.val("apps").textContent = t < r.start ? "Open" : on ? "Quit until 07:00" : "Open again";
+  demo.val("apps").classList.toggle("is-quiet", on);
+
+  // What the screen shows, crossfaded on the beat.
+  const show = (el, v) => { el.style.opacity = clamp(v).toFixed(4); };
+  const R = T.night + 0.5 * BEAT;
+  show($("#shotEvening"), 1 - prog(vt, R, R + 0.06));
+  show($("#shotReminder"), prog(vt, R + 0.04, R + 0.16) * (1 - prog(vt, T.bed, T.bed + 0.08)));
+  show($("#shotNight"), prog(vt, T.bed + 0.06, T.bed + 0.18) * (1 - prog(vt, T.lights, T.lights + 0.08)));
+  show($("#shotSleep"), prog(vt, T.lights + 0.06, T.lights + 0.18) * (1 - prog(vt, T.off + 0.2, T.off + 0.24)));
+  show(demo.off, prog(vt, T.off, T.off + 0.2) * (1 - prog(vt, T.morning, T.morning + 0.14)));
+  // The zzz float, as the site's keyframes do.
+  [...demo.off.children].forEach((span, i) => {
+    const x = (((vt - T.off - i * 0.3) / 2.4) % 1 + 1) % 1;
+    const w = (1 - Math.cos(2 * Math.PI * x)) / 2;
+    span.style.transform = `translateY(${(-0.6 * w).toFixed(3)}cqw)`;
+    span.style.opacity = (0.6 + 0.4 * w).toFixed(3);
+  });
+}
+
+// ---------- Hook: gradient continued across the words of a line. ----------
+function layoutWords() {
+  document.querySelectorAll("#hook p").forEach((p) => {
+    const words = [...p.querySelectorAll(".w")];
+    const left = words[0].offsetLeft;
+    const width = words[words.length - 1].offsetLeft + words[words.length - 1].offsetWidth - left;
+    words.forEach((w) => {
+      w.style.backgroundSize = `${width}px 100%`;
+      w.style.backgroundPosition = `${-(w.offsetLeft - left)}px 0`;
+    });
+  });
+}
+
+// ---------- One frame. ----------
+function scene(id, a, b) {
+  const el = document.getElementById(id);
+  const on = window.__t >= a && window.__t < b;
+  el.style.display = on ? "" : "none";
+  return on ? el : null;
+}
+
+window.renderAt = function renderAt(t) {
+  window.__t = t;
+
+  // The sky.
+  $("#skyNight").style.opacity = (eInOut(prog(t, T.bed, T.bed + 3 * BEAT)) * (1 - prog(t, T.morning, T.morning + 2 * BEAT))).toFixed(4);
+  $("#skyDeep").style.opacity = (0.75 * eInOut(prog(t, T.off, T.off + 0.4)) * (1 - eInOut(prog(t, T.morning - 0.6, T.morning + 0.3)))).toFixed(4);
+  $("#skyDawn").style.opacity = (eInOut(prog(t, T.morning - 0.5, T.morning + 1.8)) * (1 - eInOut(prog(t, T.outro - 0.1, T.outro + 0.7)))).toFixed(4);
+  $("#skyClose").style.opacity = eInOut(prog(t, T.outro - 0.1, T.outro + 0.7)).toFixed(4);
+
+  const starLayer = 1 - 0.75 * eInOut(prog(t, T.morning - 0.3, T.morning + 1.6)) * (1 - prog(t, T.outro, T.outro + 0.8));
+  const starBoost = 1 + 0.35 * prog(t, T.off, T.off + 0.4) * (1 - prog(t, T.morning - 0.4, T.morning));
+  for (const s of stars) {
+    let o = s.o;
+    if (s.tw) {
+      const x = (((t - s.tw.delay) / s.tw.d) % 1 + 1) % 1;
+      o = s.o + (0.15 - s.o) * (1 - Math.cos(2 * Math.PI * x)) / 2;
+    }
+    s.el.setAttribute("opacity", clamp(o * starLayer * starBoost).toFixed(3));
+  }
+  // The moon sets a little at dawn and is back for the evening.
+  const dawn = eInOut(prog(t, T.morning - 0.3, T.morning + 2)) * (1 - eInOut(prog(t, T.outro, T.outro + 0.8)));
+  const moon = $("#moon");
+  moon.style.opacity = (1 - 0.65 * dawn).toFixed(3);
+  // During the night it moves up into the corner, clear of the side panel.
+  const corner = eInOut(prog(t, T.night, T.night + 0.6)) * (1 - eInOut(prog(t, T.outro - 0.1, T.outro + 0.6)));
+  moon.style.transform = `translate(${(corner * 66).toFixed(2)}px, ${(corner * -30 + dawn * 22).toFixed(2)}px) scale(${(1 - corner * 0.3).toFixed(4)})`;
+  // The hills sit a little lower under the laptop.
+  $(".hills").style.transform = `translateY(${(corner * 26).toFixed(2)}px)`;
+
+  // The lit window: out with the displays, on again for the closing, out at the end.
+  const lit = $("#lit");
+  const litOn = (1 - prog(t, T.off, T.off + 0.5)) + prog(t, T.outro + 0.2, T.outro + 0.6) * (1 - eInOut(prog(t, T.houseOff, T.houseOff + 0.6)));
+  lit.style.opacity = (0.12 + 0.83 * clamp(litOn)).toFixed(3);
+  lit.style.filter = litOn > 0.5 ? "drop-shadow(0 0 4px rgba(255, 210, 122, 0.9))" : "none";
+
+  // 1. Hook.
+  const hook = scene("hook", 0, T.reveal + 0.05);
+  if (hook) {
+    const words = [...hook.querySelectorAll(".w")];
+    words.forEach((w, i) => {
+      const start = i < 4 ? i / 6 : BEAT + (i - 4) / 6;
+      inOut(w, t, start, start + 0.3, undefined, undefined, { rise: 22, blur: 8 });
+    });
+    const out = eIn(prog(t, T.reveal - 0.14, T.reveal + 0.04));
+    hook.style.opacity = (1 - out).toFixed(4);
+    hook.style.transform = `translateY(${(-26 * out).toFixed(2)}px) scale(${(1 + 0.015 * prog(t, 0, T.reveal) + 0.03 * out).toFixed(4)})`;
+    hook.style.filter = `blur(${(out * 6).toFixed(2)}px)`;
+  }
+
+  // 2. Reveal.
+  const reveal = scene("reveal", T.reveal, T.night);
+  if (reveal) {
+    const icon = reveal.querySelector(".r-icon");
+    const k = prog(t, T.reveal + 0.02, T.reveal + 0.5);
+    icon.style.opacity = prog(t, T.reveal + 0.02, T.reveal + 0.14).toFixed(4);
+    icon.style.transform = `scale(${(0.55 + 0.45 * eBack(k)).toFixed(4)}) rotate(${((1 - eOut(k)) * -8).toFixed(2)}deg)`;
+    inOut(reveal.querySelector(".eyebrow"), t, T.reveal + 0.2, T.reveal + 0.5);
+    inOut(reveal.querySelector("h1"), t, T.reveal + 0.22, T.reveal + 0.55, undefined, undefined, { rise: 26, blur: 10 });
+    inOut(reveal.querySelector(".lede"), t, T.reveal + 0.4, T.reveal + 0.75);
+    const out = eIn(prog(t, T.night - 0.2, T.night - 0.02));
+    reveal.style.opacity = (1 - out).toFixed(4);
+    reveal.style.transform = `translateY(${(-40 * out).toFixed(2)}px) scale(${(1 + 0.02 * prog(t, T.reveal, T.night)).toFixed(4)})`;
+  }
+
+  // 3–6. The night.
+  const night = scene("night", T.night, T.outro + 0.2);
+  if (night) {
+    renderNight(t);
+    const inS = eOut(prog(t, T.night + 0.02, T.night + 0.57));
+    const inP = eOut(prog(t, T.night + 0.14, T.night + 0.64));
+    const out = eIn(prog(t, T.outro - 0.16, T.outro + 0.16));
+    const stage = $("#demoStage"), side = $("#demoSide");
+    const push = 1 + 0.025 * prog(t, T.night, T.outro);
+    stage.style.opacity = (inS * (1 - out)).toFixed(4);
+    stage.style.transform = `translateY(${((1 - inS) * 90 + out * 70).toFixed(2)}px) scale(${push.toFixed(4)})`;
+    stage.style.transformOrigin = "50% 60%";
+    side.style.opacity = (inP * (1 - out)).toFixed(4);
+    side.style.transform = `translate(${((1 - inP) * 46).toFixed(2)}px, ${(out * 50).toFixed(2)}px)`;
+    const caps = [
+      [T.night + 0.3, T.night + 0.62, T.bed - 0.16, T.bed],
+      [T.bed + 0.12, T.bed + 0.45, T.lights - 0.16, T.lights],
+      [T.lights + 0.1, T.lights + 0.43, T.morning - 0.16, T.morning],
+      [T.morning + 0.12, T.morning + 0.45, T.outro + 2, T.outro + 3],
+    ];
+    caps.forEach(([a, b, c, d], i) => inOut($(`#cap${i}`), t, a, b, c, d, { rise: 16, blur: 6, outRise: -12 }));
+  }
+
+  // 7. Outro.
+  const outro = scene("outro", T.outro, T.end + 1);
+  if (outro) {
+    const icon = outro.querySelector(".o-icon");
+    const k = prog(t, T.outro + 0.16, T.outro + 0.66);
+    icon.style.opacity = prog(t, T.outro + 0.16, T.outro + 0.28).toFixed(4);
+    icon.style.transform = `scale(${(0.6 + 0.4 * eBack(k)).toFixed(4)})`;
+    inOut(outro.querySelector("h2"), t, T.outro + 0.28, T.outro + 0.65, undefined, undefined, { rise: 24, blur: 8 });
+    inOut(outro.querySelector(".cta"), t, T.outro + 0.62, T.outro + 1.0);
+    inOut(outro.querySelector(".meta"), t, T.outro + 0.9, T.outro + 1.28);
+    outro.style.transform = `scale(${(1 + 0.015 * prog(t, T.outro, T.end)).toFixed(4)})`;
+  }
+};
+
+// A still grain over everything, so the gradients don't band when encoded.
+{
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  const data = ctx.createImageData(256, 256);
+  const random = seeded(3);
+  for (let i = 0; i < data.data.length; i += 4) {
+    const v = Math.floor(random() * 256);
+    data.data.set([v, v, v, 10], i);
+  }
+  ctx.putImageData(data, 0, 0);
+  $(".grain").style.backgroundImage = `url(${canvas.toDataURL()})`;
+}
+
+window.ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
+  window.renderAt(0);
+  layoutWords();
+  return true;
+})();
+</script>
+</body>
+</html>
